@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Toko Serba Guna LW — Halaman Toko</title>
+  <meta name="description" content="Halaman toko sederhana, gratis, dan mudah diedit langsung di dalam halaman. Data tersimpan otomatis di browser." />
+  <style>
+    :root {
+      --blue: #1d4ed8; /* biru */
+      --blue-700: #1e40af;
+      --green: #10b981; /* hijau */
+      --green-700: #047857;
+      --bg: #f6f9fc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #6b7280;
+      --ring: rgba(29,78,216,0.25);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      color: var(--text); background: var(--bg);
+    }
+    header {
+      background: linear-gradient(135deg, var(--blue), var(--green));
+      color: white; padding: 28px 16px 18px; position: sticky; top: 0; z-index: 20;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.2);
+      display: grid; place-items: center; font-weight: 800; letter-spacing: 0.5px;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.25);
+    }
+    h1 { margin: 0; font-size: 22px; }
+    .tagline { margin: 2px 0 0; font-size: 13px; opacity: 0.95; }
+
+    .toolbar { display: grid; gap: 10px; grid-template-columns: 1fr; margin-top: 14px; }
+    @media (min-width: 700px) {
+      .toolbar { grid-template-columns: 1.2fr 200px 220px 1fr; align-items: center; }
+    }
+    .input, select { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #e5e7eb; outline: none; }
+    .input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 4px var(--ring); }
+    .btn {
+      appearance: none; border: 0; border-radius: 12px; padding: 12px 14px; cursor: pointer;
+      background: white; color: var(--text); font-weight: 600; box-shadow: 0 1px 1px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.05);
+    }
+    .btn.primary { background: var(--green); color: white; }
+    .btn.outline { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,0.8); }
+    .btn.warn { background: #fee2e2; color: #991b1b; }
+    .btn:active { transform: translateY(1px); }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    main { padding: 18px 0 42px; }
+
+    .grid { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 720px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 1000px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    .card {
+      background: var(--card); border-radius: 16px; overflow: hidden; position: relative;
+      border: 1px solid #e5e7eb; transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(16,24,40,0.08); }
+    .thumb { width: 100%; aspect-ratio: 1/1; object-fit: cover; background: #eef2ff; display: block; }
+    .content { padding: 12px; }
+    .name { font-weight: 700; font-size: 15px; }
+    .price { color: var(--blue-700); font-weight: 800; margin: 6px 0; }
+    .meta { font-size: 12px; color: var(--muted); }
+
+    .card .actions { display: grid; grid-template-columns: 1fr 42px; gap: 8px; margin-top: 10px; }
+    .wa { background: var(--green); color: white; border: 0; border-radius: 10px; padding: 10px 12px; font-weight: 700; cursor: pointer; }
+    .editbtn { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 10px; font-weight: 700; cursor: pointer; }
+
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; background: #e0f2fe; color: #075985; font-weight: 700; }
+
+    .floating {
+      position: fixed; right: 14px; bottom: 14px; display: grid; gap: 10px; z-index: 40;
+    }
+    .floating .fab { border-radius: 999px; padding: 12px 14px; border: 0; font-weight: 800; cursor: pointer; box-shadow: 0 10px 28px rgba(16,24,40,0.14); }
+    .fab.edit { background: var(--blue); color: white; }
+    .fab.add { background: var(--green); color: white; }
+    .fab.settings { background: #111827; color: white; }
+
+    dialog { border: 0; border-radius: 16px; padding: 0; width: min(520px, 96vw); box-shadow: 0 24px 64px rgba(2,6,23,0.35); }
+    .dialog-head { padding: 16px 18px; background: var(--blue); color: white; border-radius: 16px 16px 0 0; font-weight: 800; }
+    .dialog-body { padding: 16px; display: grid; gap: 10px; }
+    .dialog-foot { padding: 14px 16px; display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid #e5e7eb; }
+    label { font-size: 13px; color: #334155; font-weight: 700; }
+    input[type="text"], input[type="number"], textarea {
+      width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid #e5e7eb; outline: none;
+    }
+    input[type="file"] { width: 100%; }
+    textarea { resize: vertical; min-height: 80px; }
+    .hint { font-size: 12px; color: var(--muted); }
+
+    .badge-edit { position: absolute; top: 10px; left: 10px; display: none; }
+    .card[data-edit="1"] .badge-edit { display: inline-flex; }
+    .card[data-edit="1"] { outline: 2px dashed #c7d2fe; outline-offset: -2px; }
+
+    .topbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .spacer { flex: 1; }
+
+    .footer {
+      margin-top: 28px; color: var(--muted); font-size: 13px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .link { color: white; text-decoration: underline; }
+
+    /* Hide native dialog close button indicator on some browsers */
+    dialog::backdrop { background: rgba(2,6,23,0.45); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="brand">
+        <div class="logo" id="logoBox">LW</div>
+        <div>
+          <h1 id="storeName" data-editable> Toko Serba Guna LW </h1>
+          <p class="tagline" id="storeTagline" data-editable>Belanja cepat • Sembako • Gas LPG • Aqua Galon</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input id="search" class="input" type="search" placeholder="Cari produk… (mis. LPG, gula, galon)" />
+        <select id="categoryFilter" title="Filter kategori">
+          <option value="">Semua Kategori</option>
+        </select>
+        <select id="sorter" title="Urutkan">
+          <option value="name">A–Z</option>
+          <option value="priceAsc">Harga termurah</option>
+          <option value="priceDesc">Harga termahal</option>
+          <option value="newest">Terbaru</option>
+        </select>
+        <div class="row">
+          <button id="exportBtn" class="btn" title="Ekspor data (cadangan)">Ekspor</button>
+          <label class="btn" style="display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
+            Impor <input id="importInput" type="file" accept="application/json" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div class="topbar">
+        <span class="pill">📞 WhatsApp: <b id="waDisplay">(belum diisi)</b></span>
+        <span class="pill">📍 <b id="addressDisplay">Alamat belum diisi</b></span>
+        <span class="spacer"></span>
+        <button id="resetBtn" class="btn outline" title="Reset ke contoh">Reset Contoh</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="products" class="grid"></div>
+
+    <div class="footer">
+      <div>© <span id="year"></span> <span id="storeNameFoot">Toko Serba Guna LW</span></div>
+      <div>
+        <a id="editHint" class="link" href="#">Nyalakan Mode Edit untuk ubah isi</a>
+      </div>
+    </div>
+  </main>
+
+  <div class="floating">
+    <button class="fab settings" id="settingsBtn">⚙️</button>
+    <button class="fab add" id="addBtn" title="Tambah produk">＋</button>
+    <button class="fab edit" id="editToggle">✎ Edit: Off</button>
+  </div>
+
+  <!-- Modal Tambah/Edit Produk -->
+  <dialog id="productModal">
+    <form method="dialog" id="productForm">
+      <div class="dialog-head" id="productModalTitle">Tambah Produk</div>
+      <div class="dialog-body">
+        <input type="hidden" id="prodId" />
+        <div>
+          <label>Nama Produk</label>
+          <input type="text" id="prodName" placeholder="Contoh: LPG 3 kg" required />
+        </div>
+        <div class="row">
+          <div style="flex:1">
+            <label>Harga (Rp)</label>
+            <input type="text" id="prodPrice" placeholder="contoh: 22000" inputmode="numeric" />
+            <div class="hint">Masukkan angka saja, otomatis diformat.</div>
+          </div>
+          <div style="width: 50%">
+            <label>Kategori</label>
+            <input type="text" id="prodCategory" list="catList" placeholder="mis. Gas LPG" />
+            <datalist id="catList"></datalist>
+          </div>
+        </div>
+        <div>
+          <label>Deskripsi</label>
+          <textarea id="prodDesc" placeholder="Opsional: keterangan tambahan"></textarea>
+        </div>
+        <div>
+          <label>Foto Produk</label>
+          <input type="file" id="prodImage" accept="image/*" />
+          <div class="hint">Pilih gambar untuk mengganti foto. Kosongkan jika tidak mengubah.</div>
+        </div>
+        <div class="row">
+          <label style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="prodAvailable" checked /> Tersedia
+          </label>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn" value="cancel">Batal</button>
+        <button class="btn primary" id="saveProdBtn" value="default">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal Pengaturan Toko -->
+  <dialog id="settingsModal">
+    <form method="dialog" id="settingsForm">
+      <div class="dialog-head">Pengaturan Toko</div>
+      <div class="dialog-body">
+        <div>
+          <label>Nama Toko</label>
+          <input type="text" id="setName" />
+        </div>
+        <div>
+          <label>Tagline</label>
+          <input type="text" id="setTagline" />
+        </div>
+        <div>
+          <label>Nomor WhatsApp (62…)</label>
+          <input type="text" id="setWA" placeholder="contoh: 62812xxxxxxx" />
+        </div>
+        <div>
+          <label>Alamat/Area Layanan</label>
+          <input type="text" id="setAddress" placeholder="contoh: Tobelo & sekitarnya" />
+        </div>
+        <div>
+          <label>Inisial Logo (2 huruf)</label>
+          <input type="text" id="setLogo" maxlength="3" placeholder="mis. LW" />
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn" value="cancel">Tutup</button>
+        <button class="btn primary" id="saveSettingsBtn" value="default">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="cardTpl">
+    <article class="card">
+      <span class="pill badge-edit">✎ Edit</span>
+      <img class="thumb" alt="Foto produk" />
+      <div class="content">
+        <div class="name"></div>
+        <div class="price"></div>
+        <div class="meta"></div>
+        <div class="actions">
+          <button class="wa">Beli via WA</button>
+          <button class="editbtn">✎</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    // ===== UTIL =====
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+    const money = (v) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(v||0));
+    const parseNumber = (s) => Number(String(s).replace(/[^\d]/g, '') || 0);
+    const uid = () => Math.random().toString(36).slice(2, 10);
+
+    const STORE_KEY = 'editable_store_v1';
+
+    const DEFAULT = {
+      store: {
+        name: 'Toko Serba Guna LW',
+        tagline: 'Belanja cepat • Sembako • Gas LPG • Aqua Galon',
+        wa: '',
+        address: 'Tobelo & sekitarnya',
+        logo: 'LW'
+      },
+      categories: ['Sembako', 'Gas LPG', 'Air Galon', 'Lainnya'],
+      products: [
+        { id: uid(), name: 'LPG 3 kg (Hijau)', price: 23000, category: 'Gas LPG', desc: 'Pengantaran tersedia.', img: '', available: true, ts: Date.now()-10000000 },
+        { id: uid(), name: 'LPG 12 kg', price: 180000, category: 'Gas LPG', desc: 'Isi ulang cepat.', img: '', available: true, ts: Date.now()-9000000 },
+        { id: uid(), name: 'Aqua Galon 19L', price: 23000, category: 'Air Galon', desc: 'Termasuk tukar galon.', img: '', available: true, ts: Date.now()-8000000 },
+        { id: uid(), name: 'Gula Pasir 1kg', price: 16000, category: 'Sembako', desc: 'Manis pilihan.', img: '', available: true, ts: Date.now()-7000000 },
+        { id: uid(), name: 'Minyak Goreng 1L', price: 18000, category: 'Sembako', desc: 'Sawit premium.', img: '', available: true, ts: Date.now()-6000000 },
+      ]
+    };
+
+    let state = load();
+    let editMode = false;
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT));
+        const parsed = JSON.parse(raw);
+        // merge with defaults to avoid missing keys
+        return {
+          store: { ...DEFAULT.store, ...(parsed.store||{}) },
+          categories: parsed.categories?.length ? parsed.categories : DEFAULT.categories,
+          products: Array.isArray(parsed.products) ? parsed.products : DEFAULT.products
+        };
+      } catch (e) { return JSON.parse(JSON.stringify(DEFAULT)); }
+    }
+    function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+    function setEdit(on) {
+      editMode = !!on;
+      $('#editToggle').textContent = `✎ Edit: ${editMode ? 'On' : 'Off'}`;
+      $('#editHint').style.display = editMode ? 'none' : 'inline';
+      renderProducts();
+    }
+
+    function seedCategories() {
+      const sel = $('#categoryFilter');
+      sel.innerHTML = '<option value="">Semua Kategori</option>' + state.categories.map(c=>`<option>${c}</option>`).join('');
+      $('#catList').innerHTML = state.categories.map(c=>`<option value="${c}"></option>`).join('');
+    }
+
+    function renderStoreInfo() {
+      $('#storeName').textContent = state.store.name;
+      $('#storeNameFoot').textContent = state.store.name;
+      $('#storeTagline').textContent = state.store.tagline;
+      $('#waDisplay').textContent = state.store.wa || '(belum diisi)';
+      $('#addressDisplay').textContent = state.store.address || 'Alamat belum diisi';
+      $('#logoBox').textContent = (state.store.logo || 'LW').slice(0,3).toUpperCase();
+    }
+
+    function renderProducts() {
+      const root = $('#products');
+      root.innerHTML = '';
+      const term = $('#search').value.trim().toLowerCase();
+      const cat = $('#categoryFilter').value;
+      let items = [...state.products];
+      const sorter = $('#sorter').value;
+      if (sorter === 'name') items.sort((a,b)=>a.name.localeCompare(b.name));
+      else if (sorter === 'priceAsc') items.sort((a,b)=>a.price-b.price);
+      else if (sorter === 'priceDesc') items.sort((a,b)=>b.price-a.price);
+      else if (sorter === 'newest') items.sort((a,b)=>b.ts-a.ts);
+
+      items = items.filter(p => (!cat || p.category===cat) && (!term || (p.name.toLowerCase().includes(term) || p.category.toLowerCase().includes(term))));
+
+      for (const p of items) {
+        const card = document.importNode($('#cardTpl').content, true);
+        const el = card.querySelector('.card');
+        el.dataset.id = p.id;
+        el.dataset.edit = editMode ? '1' : '0';
+        const img = card.querySelector('img');
+        img.src = p.img || placeholderFor(p.category);
+        img.alt = p.name;
+        card.querySelector('.name').textContent = p.name + (p.available ? '' : ' (Habis)');
+        card.querySelector('.price').textContent = money(p.price);
+        card.querySelector('.meta').textContent = `${p.category}${p.desc? ' • ' + p.desc : ''}`;
+        // Buttons
+        const waBtn = card.querySelector('.wa');
+        waBtn.disabled = !state.store.wa;
+        waBtn.title = state.store.wa ? 'Pesan via WhatsApp' : 'Isi nomor WA di Pengaturan';
+        waBtn.addEventListener('click', () => {
+          const num = state.store.wa?.trim();
+          const text = encodeURIComponent(`Halo ${state.store.name}, saya ingin pesan: ${p.name} (${money(p.price)}).`);
+          if (!num) return alert('Nomor WA belum diisi. Buka ⚙️ Pengaturan Toko.');
+          window.open(`https://wa.me/${num}?text=${text}`, '_blank');
+        });
+        const editBtn = card.querySelector('.editbtn');
+        editBtn.style.display = editMode ? 'inline-block' : 'none';
+        editBtn.addEventListener('click', () => openProductModal(p.id));
+        root.appendChild(card);
+      }
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'padding:22px; text-align:center; color:#6b7280;';
+        empty.textContent = 'Tidak ada produk yang cocok.';
+        root.appendChild(empty);
+      }
+    }
+
+    function placeholderFor(cat) {
+      // simple category placeholder colors
+      const c = String(cat||'Lainnya').toLowerCase();
+      let g = '#e2fbe8'; let t = '#065f46';
+      if (c.includes('lpg') || c.includes('gas')) { g = '#fef3c7'; t = '#92400e'; }
+      else if (c.includes('galon') || c.includes('air')) { g = '#dbeafe'; t = '#1e3a8a'; }
+      else if (c.includes('sembako')) { g = '#f3e8ff'; t = '#6b21a8'; }
+      const canvas = document.createElement('canvas');
+      canvas.width = 600; canvas.height = 600; const ctx = canvas.getContext('2d');
+      ctx.fillStyle = g; ctx.fillRect(0,0,600,600);
+      ctx.fillStyle = t; ctx.font = 'bold 40px system-ui';
+      ctx.fillText(cat||'Produk', 24, 560);
+      return canvas.toDataURL('image/png');
+    }
+
+    // ===== MODALS =====
+    const productModal = $('#productModal');
+    const settingsModal = $('#settingsModal');
+
+    function openProductModal(id=null) {
+      $('#productModalTitle').textContent = id ? 'Edit Produk' : 'Tambah Produk';
+      $('#prodId').value = id || '';
+      let p = { name:'', price:0, category:'', desc:'', img:'', available:true };
+      if (id) p = state.products.find(x=>x.id===id) || p;
+      $('#prodName').value = p.name;
+      $('#prodPrice').value = p.price ? String(p.price) : '';
+      $('#prodCategory').value = p.category || '';
+      $('#prodDesc').value = p.desc || '';
+      $('#prodImage').value = '';
+      $('#prodAvailable').checked = p.available !== false;
+      productModal.showModal();
+    }
+
+    function openSettingsModal() {
+      $('#setName').value = state.store.name;
+      $('#setTagline').value = state.store.tagline;
+      $('#setWA').value = state.store.wa;
+      $('#setAddress').value = state.store.address;
+      $('#setLogo').value = state.store.logo || '';
+      settingsModal.showModal();
+    }
+
+    // ===== EVENTS =====
+    window.addEventListener('DOMContentLoaded', () => {
+      $('#year').textContent = new Date().getFullYear();
+      seedCategories();
+      renderStoreInfo();
+      renderProducts();
+
+      // Contenteditable bits (name & tagline) only in edit mode
+      const editable = ['#storeName', '#storeTagline'];
+      editable.forEach(sel => {
+        const el = $(sel);
+        el.addEventListener('input', () => {
+          if (sel==='#storeName') state.store.name = el.textContent.trim();
+          if (sel==='#storeTagline') state.store.tagline = el.textContent.trim();
+          save();
+          renderStoreInfo();
+        });
+        el.setAttribute('contenteditable', 'true');
+      });
+
+      $('#search').addEventListener('input', renderProducts);
+      $('#categoryFilter').addEventListener('change', renderProducts);
+      $('#sorter').addEventListener('change', renderProducts);
+
+      $('#editToggle').addEventListener('click', () => setEdit(!editMode));
+      $('#addBtn').addEventListener('click', () => {
+        if (!editMode) setEdit(true);
+        openProductModal();
+      });
+      $('#settingsBtn').addEventListener('click', openSettingsModal);
+
+      $('#resetBtn').addEventListener('click', () => {
+        if (confirm('Kembalikan data contoh? Semua perubahan Anda akan dihapus.')) {
+          state = JSON.parse(JSON.stringify(DEFAULT));
+          save();
+          seedCategories();
+          renderStoreInfo();
+          renderProducts();
+        }
+      });
+
+      // Export / Import
+      $('#exportBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], {type: 'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'data-toko.json';
+        a.click();
+      });
+      $('#importInput').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!data || !Array.isArray(data.products)) throw new Error('Format salah');
+          state = {
+            store: { ...DEFAULT.store, ...(data.store||{}) },
+            categories: data.categories?.length ? data.categories : DEFAULT.categories,
+            products: data.products
+          };
+          save(); seedCategories(); renderStoreInfo(); renderProducts();
+          alert('Data berhasil diimpor.');
+        } catch (err) {
+          alert('Gagal impor: ' + err.message);
+        } finally { e.target.value = ''; }
+      });
+
+      // Save product
+      $('#productForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = $('#prodId').value || uid();
+        const name = $('#prodName').value.trim();
+        const price = parseNumber($('#prodPrice').value);
+        const category = $('#prodCategory').value.trim() || 'Lainnya';
+        const desc = $('#prodDesc').value.trim();
+        const available = $('#prodAvailable').checked;
+        const file = $('#prodImage').files?.[0];
+        let imgData = null;
+        if (file) imgData = await fileToDataURL(file);
+        const existing = state.products.findIndex(x=>x.id===id);
+        const payload = { id, name, price, category, desc, available, ts: Date.now() };
+        if (imgData) payload.img = imgData;
+        if (existing >= 0) {
+          state.products[existing] = { ...state.products[existing], ...payload };
+        } else {
+          payload.img ||= placeholderFor(category);
+          state.products.push(payload);
+          if (!state.categories.includes(category)) state.categories.push(category);
+        }
+        save(); seedCategories(); renderProducts(); productModal.close();
+      });
+
+      // Settings save
+      $('#settingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.store.name = $('#setName').value.trim() || state.store.name;
+        state.store.tagline = $('#setTagline').value.trim();
+        state.store.wa = $('#setWA').value.trim();
+        state.store.address = $('#setAddress').value.trim();
+        state.store.logo = ($('#setLogo').value || 'LW').slice(0,3).toUpperCase();
+        save(); renderStoreInfo(); settingsModal.close();
+      });
+
+      // Click to edit card (delete via long-press context)
+      $('#products').addEventListener('click', (e) => {
+        const btn = e.target.closest('.editbtn');
+        if (!btn) return;
+        const card = e.target.closest('.card');
+        const id = card?.dataset?.id; if (!id) return;
+        openProductModal(id);
+      });
+
+      // Context menu: delete
+      $('#products').addEventListener('contextmenu', (e) => {
+        if (!editMode) return;
+        const card = e.target.closest('.card');
+        if (!card) return;
+        e.preventDefault();
+        const id = card.dataset.id;
+        const p = state.products.find(x=>x.id===id);
+        if (confirm(`Hapus produk: ${p?.name}?`)) {
+          state.products = state.products.filter(x=>x.id!==id);
+          save(); renderProducts();
+        }
+      });
+
+      // Price formatting on input
+      $('#prodPrice').addEventListener('input', (e)=>{
+        const raw = parseNumber(e.target.value);
+        e.target.value = raw.toLocaleString('id-ID');
+      });
+    });
+
+    function fileToDataURL(file) {
+      return new Promise((res, rej) => {
+        const reader = new FileReader();
+        reader.onload = () => res(reader.result);
+        reader.onerror = rej;
+        reader.readAsDataURL(file);
+      });
+    }
+
+  </script>
+</body>
+</html>
